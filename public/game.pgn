@@ -1,0 +1,132 @@
+# ========================================
+# 《雨夜来访》 — PaperForge 示例剧本
+# 一场雨夜的悬疑小故事
+# ========================================
+
+bg archive/bg/apartment.jpg fade=800
+bgm play archive/bgm/night_rain.mp3 fadein=2000
+
+narrate "窗外下着淅淅沥沥的雨。"
+narrate "时钟指向十一点，我正准备关灯休息。"
+narrate "突然，门铃响了。"
+
+say "这么晚了，会是谁？" name=我
+
+# 选择：开门还是不理
+choose 2 open_door:去开门 ignore:假装不在家
+
+# ===== 假装不在家 =====
+ignore:
+say "也许是按错了。" name=我
+narrate "我关掉了客厅的灯，回到卧室。"
+narrate "门铃又响了两次，然后安静下来。"
+narrate "第二天，我在新闻上看到——对面楼发生了入室抢劫案。"
+narrate "嫌疑人被捕时供述：昨晚按错了门铃，本来目标是……"
+narrate "……我家对面的那户。"
+endname "侥幸脱险"
+end
+
+# ===== 去开门 =====
+open_door:
+bg archive/bg/doorway.jpg fade=500
+sfx archive/sfx/door_open.mp3
+
+narrate "我打开门，门外站着一个浑身湿透的女孩。"
+narrate "她大概二十出头，头发贴在脸上，眼眶通红。"
+
+say "……能让我进去待一会儿吗？" name=??? speed=60
+say "有人在跟踪我。" name=??? speed=60
+
+# 选择：让她进来还是拒绝
+choose 2 let_her_in:让她进来 call_police:报警
+
+# ===== 报警 =====
+call_police:
+say "你先别急，我帮你报警。" name=我
+say "不！别报警！" name=??? speed=50
+narrate "她的眼神突然变得惊恐，转身冲进了雨里。"
+narrate "我追出门，但她已经消失在夜色中。"
+narrate "三天后，警方通报——"
+narrate "一名在逃嫌疑人于当晚被发现在附近河道溺亡。"
+narrate "身份核实后，发现她涉及一宗金融诈骗案。"
+sfx archive/sfx/rain_heavy.mp3
+endname "雨中的逃犯"
+end
+
+# ===== 让她进来 =====
+let_her_in:
+bg archive/bg/livingroom.jpg fade=800
+
+narrate "她坐在沙发上，用毛巾擦着头发。"
+narrate "我给她倒了一杯热茶。"
+
+say "谢谢你。" name=??? speed=60
+say "我叫林晚。在附近的公司做会计。" name=林晚 speed=60
+say "我叫陈默。" name=我
+
+narrate "她沉默了一会儿，似乎在组织语言。"
+
+say "有人在跟踪我。已经一个星期了。" name=林晚
+say "我发现公司在做假账，准备举报，然后……" name=林晚 speed=50
+say "就开始有人跟踪我。今天实在撑不住了。" name=林晚
+
+set trust = 0
+
+# 选择：相信还是质疑
+choose 2 believe:我相信你 doubt:你确定？
+
+believe:
+set trust = 1
+say "我相信你。" name=我
+say "……谢谢。" name=林晚 speed=60
+narrate "她的眼眶又红了。"
+
+doubt:
+say "你确定不是想多了？" name=我
+say "我没有。" name=林晚 speed=50
+narrate "她低下头，手指紧紧攥着茶杯。"
+
+# 汇合点
+after_trust:
+narrate "雨渐渐小了。"
+narrate "我和林晚商量了一个计划。"
+
+random evidence 1 10
+random witness 1 10
+
+if evidence >= 6 has_evidence no_evidence
+has_evidence:
+set evidence = 100
+narrate "林晚说她手上有关键证据——一份财务报表复印件。"
+narrate "就藏在她办公室的抽屉夹层里，没有被人发现。"
+
+no_evidence:
+narrate "我们决定明天一早一起去公安局报案。"
+
+say "今晚你就先住这里吧，沙发可以拉开。" name=我
+say "好的。陈默……" name=林晚 speed=60
+say "谢谢你。" name=林晚
+
+sfx archive/sfx/rain_fade.mp3
+
+narrate "那天晚上，雨终于停了。"
+narrate "第二天，林晚带着我去了她的公司。"
+narrate "她把证据交给了警方。"
+narrate "一个月后，案件告破，公司高层被带走调查。"
+narrate "林晚换了一份新工作，偶尔还会约我出来吃饭。"
+
+if evidence >= 100 good_end normal_end
+
+good_end:
+narrate "因为关键证据的及时提交，案件审理速度快了一倍。"
+narrate "林晚还获得了举报奖励。"
+say "用这笔钱，我请你旅游吧。" name=林晚
+say "好啊。" name=我
+endname "正义的回报"
+end
+
+normal_end:
+narrate "虽然过程有些波折，但结果是好的。"
+narrate "有些雨夜，值得你为一个人开门。"
+endname "雨停了"
+end
