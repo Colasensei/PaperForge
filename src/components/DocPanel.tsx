@@ -24,14 +24,14 @@ export const DocPanel: React.FC<Props> = ({ onClose }) => {
       <div style={S.panel}>
         {/* 侧边导航 */}
         <div style={S.sidebar}>
-          <div style={{ ...S.sideTitle }}>📖 使用文档</div>
+          <div style={{ ...S.sideTitle }}>使用文档</div>
           {nav.map(n => (
             <div key={n.k} onClick={() => setSection(n.k)} style={{ ...S.navItem, ...(section === n.k ? S.navActive : {}) }}>
               {n.label}
             </div>
           ))}
           <div style={{ flex: 1 }} />
-          <button onClick={onClose} style={S.closeBtn}>关闭</button>
+          <button onClick={onClose} style={S.closeBtn}>✕</button>
         </div>
 
         {/* 内容区 */}
@@ -55,8 +55,8 @@ const H2: React.FC<{ children: string }> = ({ children }) => <h2 style={S.h2}>{c
 const H3: React.FC<{ children: string }> = ({ children }) => <h3 style={S.h3}>{children}</h3>;
 const P: React.FC<{ children: React.ReactNode }> = ({ children }) => <p style={S.p}>{children}</p>;
 const Code: React.FC<{ children: string }> = ({ children }) => <code style={S.code}>{children}</code>;
-const Tip: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={S.tip}>💡 {children}</div>;
-const Warn: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={S.warn}>⚠️ {children}</div>;
+const Tip: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={S.tip}>{children}</div>;
+const Warn: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={S.warn}>{children}</div>;
 
 function Intro() {
   return <div>
@@ -65,9 +65,9 @@ function Intro() {
 
     <H3>界面概览</H3>
     <P>界面分为三个区域：</P>
-    <P>📌 <strong>左侧面板</strong> — 节点列表。点击分类展开，<strong>点击节点</strong>即可添加到画布中央，也可以拖拽到画布。</P>
-    <P>📌 <strong>中间画布</strong> — 你的流程图。所有节点在这里排列、连线。可以双指缩放、拖拽平移。</P>
-    <P>📌 <strong>右侧面板</strong> — 工具栏、资产库、仪表盘、脚本预览、调试运行。</P>
+    <P>左侧面板 — 节点列表。点击分类展开，<strong>点击节点</strong>即可添加到画布中央，也可以拖拽到画布。</P>
+    <P>中间画布 — 你的流程图。所有节点在这里排列、连线。可以双指缩放、拖拽平移。</P>
+    <P>右侧面板 — 工具栏、资产库、仪表盘、脚本预览、调试运行。</P>
 
     <H3>三步制作你的第一个游戏</H3>
     <P>1️⃣ 点击左侧「流程」→「开始」，放置到画布。</P>
@@ -120,14 +120,14 @@ function Flow() {
     <P>PaperForge 的流程图遵循严格的规则，右侧「调试与构建」面板会实时检查错误。</P>
 
     <H3>连线规则</H3>
-    <P>🔹 普通节点（对话、旁白、背景…）只能有一个入口、一个出口。这是一条「链条」。</P>
-    <P>🔹 选择分支的每个选项出口、条件判断的真/假出口、跳转的出口：<strong>只能连到标签节点</strong>。</P>
-    <P>🔹 标签节点可以被多条连线指向（允许多对一汇合）。</P>
-    <P>🔹 结束节点后面不能有连线。</P>
+    <P>普通节点（对话、旁白、背景…）只能有一个入口、一个出口。这是一条「链条」。</P>
+    <P>选择分支的每个选项出口、条件判断的真/假出口、跳转的出口：<strong>只能连到标签节点</strong>。</P>
+    <P>标签节点可以被多条连线指向（允许多对一汇合）。</P>
+    <P>结束节点后面不能有连线。</P>
 
     <H3>连接点颜色说明</H3>
     <P>🟢 <strong>实心圆</strong> — 只有出口（如「开始」节点右侧，普通节点右侧）</P>
-    <P>⚪ <strong>空心圆</strong> — 只有入口（如「结束」节点左侧，普通节点左侧）</P>
+    <P>空心圆 — 只有入口（如「结束」节点左侧，普通节点左侧）</P>
     <P>◎ <strong>同心圆</strong> — 只能连到标签（如选择分支选项、条件判断真/假、跳转）</P>
 
     <H3>典型流程示例</H3>
@@ -150,9 +150,9 @@ function Vars() {
     <P>使用「玩家输入」节点：弹出输入框，玩家输入的值存入变量。</P>
 
     <H3>如何使用变量</H3>
-    <P>📌 <strong>条件判断</strong>：<Code>score &gt;= 10</Code> 或 <Code>$score &gt;= 10</Code>（两种写法都可以）</P>
-    <P>📌 <strong>对话/旁白文本</strong>：<Code>你的分数是 $score 分</Code> → 自动替换为实际值</P>
-    <P>📌 <strong>变量运算</strong>：<Code>set score += 5</Code>（加5）, <Code>set hp -= 10</Code>（减10）</P>
+    <P>条件判断：<Code>score &gt;= 10</Code> 或 <Code>$score &gt;= 10</Code>（两种写法都可以）</P>
+    <P>对话/旁白文本：<Code>你的分数是 $score 分</Code> → 自动替换为实际值</P>
+    <P>变量运算：<Code>set score += 5</Code>（加5）, <Code>set hp -= 10</Code>（减10）</P>
 
     <H3>条件表达式</H3>
     <P>支持常见比较和逻辑运算：</P>
@@ -176,9 +176,9 @@ function Debug() {
 
     <H3>校验面板</H3>
     <P>编辑器右侧实时显示流程图中的问题：</P>
-    <P>🔴 <strong>红色</strong> — 错误。必须修复才能调试和导出。</P>
+    <P>红色 — 错误。必须修复才能调试和导出。</P>
     <P>🟡 <strong>黄色</strong> — 警告。建议修复但不阻塞。</P>
-    <P>🔵 <strong>蓝色</strong> — 信息。提示性内容。</P>
+    <P>蓝色 — 信息。提示性内容。</P>
     <P><strong>点击问题条目</strong> → 画布自动定位到对应节点。</P>
 
     <H3>脚本编辑</H3>
@@ -194,8 +194,8 @@ function Export() {
     <H2>导出与打包 APK</H2>
 
     <H3>导出游戏文件</H3>
-    <P>📄 <strong>.pgn 脚本</strong> — 纯文本脚本文件，可以用任何文本编辑器打开。</P>
-    <P>📦 <strong>.zip 整包</strong> — 包含脚本和所有导入的资产（图片、音频等）。</P>
+    <P>.pgn 脚本 — 纯文本脚本文件，可以用任何文本编辑器打开。</P>
+    <P>.zip 整包 — 包含脚本和所有导入的资产（图片、音频等）。</P>
 
     <H3>导入资产</H3>
     <P>点击右侧「导入资产」选项卡：</P>
@@ -205,7 +205,7 @@ function Export() {
 
     <H3>打包 Android APK</H3>
     <P>PaperForge 使用 Capacitor 将 Web 应用打包为 Android APK。</P>
-    <P>📱 构建命令（在项目根目录）：</P>
+    <P>构建命令（在项目根目录）：</P>
     <Code>npx vite build &amp;&amp; npx cap sync android</Code>
     <P>然后在 Android Studio 中打开 <Code>android/</Code> 目录，Build → Build Bundle(s)/APK(s) → Build APK(s)。</P>
     <P>或者用命令行：</P>
@@ -243,7 +243,7 @@ function PGNRef() {
     <P><Code>2</Code> 是选项数量，后面每个选项格式为 <Code>标签名:选项文本</Code>。</P>
 
     <H3>条件判断</H3>
-    <Code>if score &gt;= 10 good_end bad_end</Code>
+    <Code>if (score &gt;= 10) good_end bad_end</Code>
     <P>如果条件成立跳转到第一个标签，否则跳转到第二个标签。</P>
 
     <H3>跳转</H3>
@@ -291,19 +291,19 @@ function PGNRef() {
 /* ========== 样式 ========== */
 
 const S = {
-  overlay: { position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center' } as React.CSSProperties,
-  panel: { width: '95vw', height: '90vh', maxWidth: 960, maxHeight: 750, background: '#12121f', borderRadius: 16, display: 'flex', overflow: 'hidden', boxShadow: '0 16px 48px rgba(0,0,0,0.6)', border: '1px solid #1e1e3a' } as React.CSSProperties,
-  sidebar: { width: 160, flexShrink: 0, background: '#0a0a16', borderRight: '1px solid #1e1e3a', display: 'flex', flexDirection: 'column', padding: '12px 0' } as React.CSSProperties,
-  sideTitle: { fontSize: 13, fontWeight: 700, color: '#ccc', padding: '0 16px 12px', borderBottom: '1px solid #1e1e3a', marginBottom: 8 } as React.CSSProperties,
-  navItem: { padding: '8px 16px', fontSize: 12, color: '#888', cursor: 'pointer', transition: 'color .1s', borderLeft: '2px solid transparent' } as React.CSSProperties,
-  navActive: { color: '#a3e635', borderLeftColor: '#a3e635', background: 'rgba(163,230,53,0.04)' } as React.CSSProperties,
-  closeBtn: { margin: 'auto 12px 8px', padding: '6px 0', background: 'rgba(255,255,255,0.06)', border: '1px solid #2e2e4a', borderRadius: 6, color: '#aaa', cursor: 'pointer', fontSize: 11, textAlign: 'center' as const },
+  overlay: { position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' } as React.CSSProperties,
+  panel: { width: '95vw', height: '90vh', maxWidth: 960, maxHeight: 750, background: 'var(--bg-panel)', borderRadius: 12, display: 'flex', overflow: 'hidden', boxShadow: '0 16px 48px rgba(0,0,0,0.3)', border: '1px solid var(--border)' } as React.CSSProperties,
+  sidebar: { width: 160, flexShrink: 0, background: 'var(--bg-sidebar)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', padding: '12px 0' } as React.CSSProperties,
+  sideTitle: { fontSize: 13, fontWeight: 700, color: 'var(--fg)', padding: '0 16px 12px', borderBottom: '1px solid var(--border)', marginBottom: 8 } as React.CSSProperties,
+  navItem: { padding: '8px 16px', fontSize: 12, color: 'var(--fg-dim)', cursor: 'pointer', transition: 'color .1s', borderLeft: '2px solid transparent' } as React.CSSProperties,
+  navActive: { color: 'var(--accent)', borderLeftColor: 'var(--accent)', background: 'var(--hover)' } as React.CSSProperties,
+  closeBtn: { margin: 'auto 12px 8px', padding: '6px 0', background: 'var(--btn-bg)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--fg)', cursor: 'pointer', fontSize: 11, textAlign: 'center' as const },
   content: { flex: 1, overflowY: 'auto', padding: '24px 32px', lineHeight: 1.7 } as React.CSSProperties,
 
-  h2: { fontSize: 20, color: '#e0e0e0', fontWeight: 700, marginBottom: 16, marginTop: 0, borderBottom: '1px solid #1e1e3a', paddingBottom: 10 } as React.CSSProperties,
-  h3: { fontSize: 15, color: '#ccc', fontWeight: 600, marginTop: 24, marginBottom: 8 } as React.CSSProperties,
-  p: { fontSize: 13, color: '#aaa', margin: '6px 0', lineHeight: 1.75 } as React.CSSProperties,
-  code: { background: '#1a1a2e', color: '#55cc88', padding: '1px 6px', borderRadius: 3, fontSize: 12, fontFamily: 'Consolas,monospace' } as React.CSSProperties,
-  tip: { margin: '12px 0', padding: '10px 14px', background: 'rgba(96,165,250,0.06)', borderLeft: '3px solid #60a5fa', borderRadius: 6, fontSize: 12, color: '#aaa' } as React.CSSProperties,
-  warn: { margin: '12px 0', padding: '10px 14px', background: 'rgba(245,158,11,0.06)', borderLeft: '3px solid #f59e0b', borderRadius: 6, fontSize: 12, color: '#aaa' } as React.CSSProperties,
+  h2: { fontSize: 20, color: 'var(--fg)', fontWeight: 700, marginBottom: 16, marginTop: 0, borderBottom: '1px solid var(--border)', paddingBottom: 10 } as React.CSSProperties,
+  h3: { fontSize: 15, color: 'var(--fg)', fontWeight: 600, marginTop: 24, marginBottom: 8 } as React.CSSProperties,
+  p: { fontSize: 13, color: 'var(--fg-dim)', margin: '6px 0', lineHeight: 1.75 } as React.CSSProperties,
+  code: { background: 'var(--surface)', color: 'var(--accent)', padding: '1px 6px', borderRadius: 3, fontSize: 12, fontFamily: 'Consolas,monospace' } as React.CSSProperties,
+  tip: { margin: '12px 0', padding: '10px 14px', background: 'var(--info-bg)', borderLeft: '3px solid var(--info-fg)', borderRadius: 6, fontSize: 12, color: 'var(--fg-dim)' } as React.CSSProperties,
+  warn: { margin: '12px 0', padding: '10px 14px', background: 'var(--warn-bg)', borderLeft: '3px solid var(--warn-fg)', borderRadius: 6, fontSize: 12, color: 'var(--fg-dim)' } as React.CSSProperties,
 };

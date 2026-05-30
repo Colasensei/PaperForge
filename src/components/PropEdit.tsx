@@ -2,10 +2,11 @@
 // PropEdit — 无emoji版，支持资产选择器
 // ========================================
 
-import React, { memo, useState, useEffect } from 'react';
+import React, { memo, useState, useEffect, useRef } from 'react';
 import type { NodeData, ImportedAsset } from '../nodes/types';
+import { useStore } from '../store/editorStore';
 
-const si: React.CSSProperties = { background: '#1a1a2e', border: '1px solid #2e2e4a', borderRadius: 6, padding: '6px 10px', color: '#e0e0e0', fontSize: 12, fontFamily: 'inherit', outline: 'none', width: '100%' };
+const si: React.CSSProperties = { background: 'var(--input-bg)', border: '1px solid var(--border-strong)', borderRadius: 6, padding: '6px 10px', color: 'var(--fg)', fontSize: 12, fontFamily: 'inherit', outline: 'none', width: '100%' };
 const sd: React.CSSProperties = { background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', fontSize: 14, padding: '2px 6px' };
 const sa: React.CSSProperties = { background: 'rgba(255,255,255,0.03)', border: '1px dashed #333', borderRadius: 6, padding: '6px', color: '#777', cursor: 'pointer', fontSize: 11, width: '100%' };
 
@@ -38,7 +39,7 @@ const AssetPicker: React.FC<{ value: string; onChange: (v: string) => void; asse
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         {filtered.slice(0, 8).map(a => (
           <div key={a.name} onClick={() => onChange(a.name)} title={a.name}
-            style={{ width: 48, height: 36, background: value === a.name ? 'rgba(96,165,250,0.2)' : 'rgba(255,255,255,0.03)', border: value === a.name ? '1px solid #60a5fa' : '1px solid rgba(255,255,255,0.06)', borderRadius: 4, cursor: 'pointer', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s' }}>
+            style={{ width: 48, height: 36, background: value === a.name ? 'rgba(96,165,250,0.2)' : 'var(--hover)', border: value === a.name ? '1px solid #60a5fa' : '1px solid var(--border)', borderRadius: 4, cursor: 'pointer', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s' }}>
             {a.dataUrl.match(/^data:image/) ? <img src={a.dataUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: 8, color: '#555' }}>{a.name.split('.').pop()}</span>}
           </div>
         ))}
@@ -47,8 +48,43 @@ const AssetPicker: React.FC<{ value: string; onChange: (v: string) => void; asse
   );
 };
 
+const VoiceAssetPicker: React.FC<{ value: string; onChange: (v: string) => void; assets: ImportedAsset[] }> = ({ value, onChange, assets }) => {
+  const filtered = assets.filter(a => a.category === 'voice');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const playAudio = (name: string) => {
+    const asset = assets.find(a => a.name === name && a.category === 'voice');
+    if (!asset) return;
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; setPlaying(false); }
+    const url = asset.dataUrl;
+    const audio = new Audio(url);
+    audio.onended = () => { setPlaying(false); audioRef.current = null; };
+    audioRef.current = audio;
+    audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  };
+  const stopAudio = () => { if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; setPlaying(false); } };
+  useEffect(() => () => { if (audioRef.current) { audioRef.current.pause(); } }, []);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div style={{ display: 'flex', gap: 4 }}>
+        <PropInput value={value} onChange={onChange} placeholder="voice/xxx.wav" list="pvn-voice" />
+        {value && <button onClick={() => playing ? stopAudio() : playAudio(value)}
+          style={{ width: 30, height: 28, background: playing ? 'rgba(239,68,68,0.15)' : 'rgba(96,165,250,0.1)', border: `1px solid ${playing ? 'rgba(239,68,68,0.3)' : 'rgba(96,165,250,0.2)'}`, borderRadius: 4, cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', color: playing ? '#ef4444' : '#60a5fa', flexShrink: 0 }}
+          title={playing ? '停止播放' : '播放配音'}>{playing ? '■' : '▶'}</button>}
+        {filtered.length > 0 && (
+          <select value="" onChange={e => { if (e.target.value) onChange(e.target.value); }} style={{ ...si, width: 36, cursor: 'pointer' }} title="选择配音文件">
+            <option value="">+</option>
+            {filtered.map(a => <option key={a.name} value={a.name}>{a.name}</option>)}
+          </select>
+        )}
+      </div>
+      {filtered.length > 0 && <datalist id="pvn-voice">{filtered.map(a => <option key={a.name} value={a.name} />)}</datalist>}
+    </div>
+  );
+};
+
 const L = ({ l, c }: { l: string; c: React.ReactNode }) => (
-  <label style={{ display: 'flex', flexDirection: 'column', gap: 3, marginBottom: 10, fontSize: 11, color: '#8888a0' }}>{l}{c}</label>
+  <label style={{ display: 'flex', flexDirection: 'column', gap: 3, marginBottom: 10, fontSize: 11, color: 'var(--fg-dim)' }}>{l}{c}</label>
 );
 
 export const PropEdit: React.FC<{ data: NodeData; onChange: (d: Partial<NodeData>) => void; nameList: string[]; assets: ImportedAsset[] }> = ({ data, onChange, nameList, assets }) => {
@@ -66,6 +102,7 @@ export const PropEdit: React.FC<{ data: NodeData; onChange: (d: Partial<NodeData
         </>} />}
         <L l="打字速度 (秒/字)" c={<input type="number" step="0.1" min="0" value={(d.speed as number) || ''} onChange={e => f('speed', parseFloat(e.target.value) || undefined)} style={si} placeholder="0.5" />} />
         <L l="文字颜色" c={<PropInput value={(d.color as string) || ''} onChange={v => f('color', v)} placeholder="red / blue / #ff5555" />} />
+        {data.type === 'say' && <L l="配音" c={<VoiceAssetPicker value={(d.voice as string) || ''} onChange={v => f('voice', v)} assets={assets} />} />}
       </>;
 
     case 'choice':
@@ -117,6 +154,8 @@ export const PropEdit: React.FC<{ data: NodeData; onChange: (d: Partial<NodeData
         <L l="角色名" c={<PropInput value={(d.name as string) || ''} onChange={v => f('name', v)} list="pvn-names" placeholder="林晓风" />} />
         {(d.action as string) === 'show' && <L l="立绘图片" c={<AssetPicker value={(d.image as string) || ''} onChange={v => f('image', v)} assets={assets} filter={['char']} />} />}
         {(d.action as string) === 'show' && <L l="位置" c={<select value={(d.at as string) || 'center'} onChange={e => f('at', e.target.value)} style={si}>{[{ v: 'left', l: '左侧' }, { v: 'center', l: '中央' }, { v: 'right', l: '右侧' }].map(a => <option key={a.v} value={a.v}>{a.l}</option>)}</select>} />}
+        {(d.action as string) === 'show' && <L l="缩放比例" c={<input type="number" step="0.1" min="0.5" max="5" value={(d.scale as number) ?? 2.5} onChange={e => f('scale', parseFloat(e.target.value) || 2.5)} style={si} />} />}
+        {(d.action as string) === 'show' && <L l="垂直对齐（头在中间用「上」）" c={<select value={(d.vpos as string) || '上'} onChange={e => f('vpos', e.target.value)} style={si}>{[{ v: '上', l: '上（顶部对齐，头在中间）' }, { v: '中', l: '中（居中）' }, { v: '下', l: '下（底部对齐）' }].map(a => <option key={a.v} value={a.v}>{a.l}</option>)}</select>} />}
         {(d.action as string) === 'move' && <L l="目标位置" c={<select value={(d.to as string) || 'center'} onChange={e => f('to', e.target.value)} style={si}>{[{ v: 'left', l: '左侧' }, { v: 'center', l: '中央' }, { v: 'right', l: '右侧' }].map(a => <option key={a.v} value={a.v}>{a.l}</option>)}</select>} />}
         <L l="层级" c={<input type="number" min="0" value={(d.layer as number) || ''} onChange={e => f('layer', parseInt(e.target.value) || undefined)} style={si} placeholder="1" />} />
       </>;
@@ -140,6 +179,20 @@ export const PropEdit: React.FC<{ data: NodeData; onChange: (d: Partial<NodeData
 
     case 'endname':
       return <L l="结局名称" c={<PropInput value={(d.name as string) || ''} onChange={v => f('name', v)} placeholder="真结局" />} />;
+
+    case 'end':
+      const chapters = useStore.getState().chapters;
+      const nc = d.nextChapter as string | undefined;
+      const otherChs = chapters.filter(c => c.id !== useStore.getState().activeChapterId);
+      return <div style={{ display:'flex', flexDirection:'column', gap:8, fontSize:12 }}>
+        <div style={{ fontSize:10, color:'var(--fg-dim)', fontWeight:600 }}>节点行为</div>
+        <select value={nc || ''} onChange={e => f('nextChapter', e.target.value || undefined)}
+          style={{ width:'100%', padding:'5px 8px', fontSize:12, background:'var(--input-bg)', border:'1px solid var(--input-border)', borderRadius:4, color:'var(--fg)', outline:'none' }}>
+          <option value="">结束游戏</option>
+          {otherChs.map(ch => <option key={ch.id} value={ch.id}>跳转到章节 → {ch.name}</option>)}
+        </select>
+        {nc && otherChs.length === 0 && <div style={{ fontSize:10, color:'#f59e0b' }}>没有其他章节可供跳转</div>}
+      </div>;
 
     case 'label':
       return <L l="标签名 (同一标签名=同一子画布)" c={<PropInput value={(d.name as string) || ''} onChange={v => f('name', v)} placeholder="CHAPTER1" />} />;
